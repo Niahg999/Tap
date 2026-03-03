@@ -1,6 +1,5 @@
-<div xmlns:th="http://www.thymeleaf.org"
-     xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
-     layout:decorate="~{_layout}">
+<div xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{_layout}">
 
     <div layout:fragment="content" class="body-content">
 
@@ -13,36 +12,34 @@
 
         <table class="table table-hover table-bordered align-middle">
             <thead class="table-dark text-center">
-            <tr>
-                <th>#</th>
-                <th>Name</th>
-                <th>Price</th>
-                <th>Image</th>
-                <th>Category</th>
-                <th>Action</th>
-            </tr>
+                <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Price</th>
+                    <th>Image</th>
+                    <th>Category</th>
+                    <th>Action</th>
+                </tr>
             </thead>
             <tbody>
-            <tr th:each="product : ${listproduct}">
-                <td th:text="${product.id}"></td>
-                <td th:text="${product.name}"></td>
-                <td th:text="${#numbers.formatDecimal(product.price,1,'COMMA',0,'POINT')} + ' ₫'"></td>
-                <td class="text-center">
-                    <img class="img-thumbnail"
-                         style="max-height: 60px; max-width: 80px; object-fit: contain;"
-                         th:src="@{/images/{f}(f=${product.image})}"
-                         onerror="this.src='https://via.placeholder.com/80x60?text=No+Image'">
-                </td>
-                <td th:text="${product.category?.name}"></td>
-                <td class="text-center">
-                    <a th:href="@{/products/edit/{id}(id=${product.id})}"
-                       class="btn btn-sm btn-outline-secondary me-1">Edit</a>
-                    
-                    <a th:href="@{/products/delete/{id}(id=${product.id})}"
-                       class="btn btn-sm btn-outline-danger"
-                       onclick="return confirm('Bạn có chắc chắn muốn xóa sản phẩm này không?')">Delete</a>
-                </td>
-            </tr>
+                <tr th:each="product : ${listproduct}">
+                    <td th:text="${product.id}"></td>
+                    <td th:text="${product.name}"></td>
+                    <td th:text="${#numbers.formatDecimal(product.price,1,'COMMA',0,'POINT')} + ' ₫'"></td>
+                    <td class="text-center">
+                        <img class="img-thumbnail" style="max-height: 60px; max-width: 80px; object-fit: contain;"
+                            th:src="@{/images/{f}(f=${product.image})}"
+                            onerror="this.src='https://via.placeholder.com/80x60?text=No+Image'">
+                    </td>
+                    <td th:text="${product.category?.name}"></td>
+                    <td class="text-center">
+                        <a th:href="@{/products/edit/{id}(id=${product.id})}"
+                            class="btn btn-sm btn-outline-secondary me-1">Edit</a>
+
+                        <a th:href="@{/products/delete/{id}(id=${product.id})}" class="btn btn-sm btn-outline-danger"
+                            onclick="return confirm('Bạn có chắc chắn muốn xóa sản phẩm này không?')">Delete</a>
+                    </td>
+                </tr>
             </tbody>
         </table>
 

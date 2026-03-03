@@ -1,10 +1,62 @@
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{_layout}">
 
-<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <title>Edit product</title>
 </head>
-<body>
 
+<body>
+    <div layout:fragment="content" class="container body-content">
+        <form th:action="@{/products/edit}" th:object="${product}" method="post" class="form"
+            enctype="multipart/form-data">
+
+            <input type="hidden" th:field="*{id}" />
+
+            <div class="mb-3">
+                <label for="name" class="form-label">Name</label>
+                <input class="form-control" type="text" th:field="*{name}" id="name" placeholder="Product name">
+                <div class="alert alert-warning alert-validation mt-1" th:if="${#fields.hasErrors('name')}"
+                    th:errors="*{name}"></div>
+            </div>
+
+            <div class="mb-3">
+                <label for="price" class="form-label">Price:</label>
+                <input class="form-control" type="number" th:field="*{price}" id="price" placeholder="Price">
+                <div class="alert alert-warning alert-validation mt-1" th:if="${#fields.hasErrors('price')}"
+                    th:errors="*{price}"></div>
+            </div>
+
+            <div class="mb-3">
+                <label for="image" class="form-label">Image:</label>
+                <div class="mb-2" th:if="${product.image != null and !product.image.isEmpty()}">
+                    <span class="text-muted">Ảnh hiện tại: </span>
+                    <img class="img-thumbnail ms-2" style="max-height: 80px; max-width: 100px; object-fit: contain;"
+                        th:src="@{/images/{f}(f=${product.image})}"
+                        onerror="this.src='https://via.placeholder.com/100x80?text=No+Image'">
+                </div>
+                <input class="form-control" type="file" id="image" name="imageProduct" accept="image/png, image/jpeg"
+                    placeholder="Chọn ảnh mới (để trống nếu giữ nguyên ảnh cũ)">
+                <small class="form-text text-muted">Để trống nếu không muốn thay đổi ảnh</small>
+                <div class="alert alert-warning alert-validation mt-1" th:if="${#fields.hasErrors('image')}"
+                    th:errors="*{image}"></div>
+            </div>
+
+            <div class="mb-3">
+                <label for="category" class="form-label">Danh mục:</label>
+                <select class="form-select" id="category" name="category.id">
+                    <option value="0" th:selected="${product.category == null || product.category.id == 0}">-- Chọn danh mục --</option>
+                    <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"
+                        th:selected="${product.category != null && product.category.id == cat.id}"></option>
+                </select>
+                <div class="alert alert-warning alert-validation mt-1" th:if="${#fields.hasErrors('category')}"
+                    th:errors="*{category}"></div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Cập nhật sản phẩm</button>
+            <a th:href="@{/products}" class="btn btn-secondary ms-2">Hủy</a>
+        </form>
+    </div>
 </body>
+
 </html>

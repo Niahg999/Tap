@@ -1,20 +1,19 @@
 package com.example.Tuan04.model;
 
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.NotBlank;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 import org.hibernate.validator.constraints.Length;
-import lombok.Getter;
-import lombok.Setter;
-import lombok.AllArgsConstructor;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
+@Entity
+@Table(name = "products")
 @Getter
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
 public class Product {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
     @NotBlank(message = "Tên sản phẩm không được để trống")
@@ -28,5 +27,7 @@ public class Product {
     @Max(value = 9999999, message = "Giá sản phẩm không được lớn hơn 9999999")
     private long price;
 
+    @ManyToOne
+    @JoinColumn(name = "category_id")
     private Category category;
 }

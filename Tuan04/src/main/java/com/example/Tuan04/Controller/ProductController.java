@@ -26,30 +26,38 @@ public class ProductController {
         return "product/products";
     }
 
+    // Trong ProductController.java
+
     @GetMapping("/create")
     public String Create(Model model) {
-        model.addAttribute("product", new Product());
+        Product product = new Product();
+        product.setCategory(new Category()); // QUAN TRỌNG: Khởi tạo để tránh lỗi null trong template
+
+        model.addAttribute("product", product);
+        model.addAttribute("categories", categoryService.getAll()); // Gửi danh sách để hiện dropdown
         return "product/create";
     }
 
     @PostMapping("/create")
-    public String Create(@Valid Product newProduct, BindingResult result,
-                         @RequestParam("categoryName") String categoryName,
-                         @RequestParam("imageProduct") MultipartFile imageProduct, Model model) {
+    public String Create(@Valid @ModelAttribute("product") Product newProduct,
+            BindingResult result,
+            @RequestParam("imageProduct") MultipartFile imageProduct,
+            Model model) {
+        if (newProduct.getCategory() == null || newProduct.getCategory().getId() == 0) {
+            result.rejectValue("category", "error.category", "Vui lòng chọn danh mục");
+        }
         if (result.hasErrors()) {
-            model.addAttribute("product", newProduct);
+            model.addAttribute("categories", categoryService.getAll());
             return "product/create";
         }
 
-        productService.updateImage(newProduct, imageProduct); // xử lý ảnh
-        Category category = categoryService.findOrCreateByName(categoryName);
-        newProduct.setCategory(category);
+        productService.updateImage(newProduct, imageProduct);
         productService.add(newProduct);
         return "redirect:/products";
     }
 
     @GetMapping("/edit/{id}")
-    public String Edit(@PathVariable int id, Model model) {
+    public String Edit(@PathVariable("id") int id, Model model) {
         Product find = productService.get(id);
         if (find == null) {
             return "error/404"; // trang lỗi tùy chỉnh
@@ -60,16 +68,19 @@ public class ProductController {
     }
 
     @GetMapping("/delete/{id}")
-public String Delete(@PathVariable int id) {
-    productService.delete(id);
-    return "redirect:/products";
-}
+    public String Delete(@PathVariable("id") int id) {
+        productService.delete(id);
+        return "redirect:/products";
+    }
 
     @PostMapping("/edit")
-    public String Edit(@Valid Product editProduct,
-                       BindingResult result,
-                       @RequestParam("imageProduct") MultipartFile imageProduct,
-                       Model model) {
+    public String Edit(@Valid @ModelAttribute("product") Product editProduct,
+            BindingResult result,
+            @RequestParam("imageProduct") MultipartFile imageProduct,
+            Model model) {
+        if (editProduct.getCategory() == null || editProduct.getCategory().getId() == 0) {
+            result.rejectValue("category", "error.category", "Vui lòng chọn danh mục");
+        }
         if (result.hasErrors()) {
             model.addAttribute("product", editProduct);
             model.addAttribute("categories", categoryService.getAll());

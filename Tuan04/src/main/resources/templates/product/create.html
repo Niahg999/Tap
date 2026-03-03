@@ -1,51 +1,51 @@
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{_layout}">
 
-<html lang="en"
-      xmlns:th="http://www.thymeleaf.org"
-      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
-      layout:decorate="~{_layout}">
 <head>
     <meta charset="UTF-8">
     <title>Create product</title>
 </head>
+
 <body>
-<div layout:fragment="content" class="container body-content">
-    <form th:action="@{/products/create}" th:object="${product}"
-          method="post" class="form" enctype="multipart/form-data">
+    <div layout:fragment="content" class="container body-content">
+        <form th:action="@{/products/create}" th:object="${product}" method="post" class="form"
+            enctype="multipart/form-data">
 
-        <div class="mb-3">
-            <label for="name" class="form-label">Name</label>
-            <input class="form-control" type="text" th:field="*{name}"
-                   id="name" placeholder="product Name">
-            <div class="alert alert-warning alert-validation mt-1"
-                 th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
-        </div>
+            <div class="mb-3">
+                <label for="name" class="form-label">Name</label>
+                <input class="form-control" type="text" th:field="*{name}" id="name" placeholder="product Name">
+                <div class="alert alert-warning alert-validation mt-1" th:if="${#fields.hasErrors('name')}"
+                    th:errors="*{name}"></div>
+            </div>
 
-        <div class="mb-3">
-            <label for="price" class="form-label">Price:</label>
-            <input class="form-control" type="number" th:field="*{price}"
-                   id="price" placeholder="price">
-            <div class="alert alert-warning alert-validation mt-1"
-                 th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></div>
-        </div>
+            <div class="mb-3">
+                <label for="price" class="form-label">Price:</label>
+                <input class="form-control" type="number" th:field="*{price}" id="price" placeholder="price">
+                <div class="alert alert-warning alert-validation mt-1" th:if="${#fields.hasErrors('price')}"
+                    th:errors="*{price}"></div>
+            </div>
 
-        <div class="mb-3">
-            <label for="image" class="form-label">Image:</label>
-            <input class="form-control" type="file" id="image" name="imageProduct"
-                   accept="image/png, image/jpeg">
-            <div class="alert alert-warning alert-validation mt-1"
-                 th:if="${#fields.hasErrors('image')}" th:errors="*{image}"></div>
-        </div>
+            <div class="mb-3">
+                <label for="image" class="form-label">Image:</label>
+                <input class="form-control" type="file" id="image" name="imageProduct" accept="image/png, image/jpeg">
+                <div class="alert alert-warning alert-validation mt-1" th:if="${#fields.hasErrors('image')}"
+                    th:errors="*{image}"></div>
+            </div>
 
-        <div class="mb-3">
-            <label for="categoryName" class="form-label">Category:</label>
-            <input class="form-control" type="text" id="categoryName" name="categoryName"
-                   placeholder="Nhập tên danh mục (ví dụ: Điện tử, Laptop)">
-            <div class="alert alert-warning alert-validation mt-1"
-                 th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></div>
-        </div>
+            <div class="mb-3">
+                <label for="category" class="form-label">Danh mục:</label>
+                <select class="form-select" id="category" name="category.id">
+                    <option value="0" th:selected="${product.category == null || product.category.id == 0}">-- Chọn danh mục --</option>
+                    <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"
+                        th:selected="${product.category != null && product.category.id == cat.id}"></option>
+                </select>
+                <div class="alert alert-warning alert-validation mt-1" th:if="${#fields.hasErrors('category')}"
+                    th:errors="*{category}"></div>
+            </div>
 
-        <button type="submit" class="btn btn-success">Add Product</button>
-    </form>
-</div>
+            <button type="submit" class="btn btn-success">Add Product</button>
+        </form>
+    </div>
 </body>
+
 </html>
