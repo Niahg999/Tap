@@ -26,6 +26,12 @@ public class ProductController {
         return "product/products";
     }
 
+    @GetMapping("/user")
+    public String UserView(Model model) {
+        model.addAttribute("listproduct", productService.getAll());
+        return "product/user";
+    }
+
     // Trong ProductController.java
 
     @GetMapping("/create")
