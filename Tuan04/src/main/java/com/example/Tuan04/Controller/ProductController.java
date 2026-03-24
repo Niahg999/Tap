@@ -11,6 +11,7 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.multipart.MultipartFile;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
 
 @Controller
 @RequestMapping("/products")
@@ -21,14 +22,52 @@ public class ProductController {
     private CategoryService categoryService;
 
     @GetMapping
-    public String Index(Model model) {
-        model.addAttribute("listproduct", productService.getAll());
+    public String Index(
+            @RequestParam(value = "categoryId", defaultValue = "0") Integer categoryId,
+            @RequestParam(value = "keyword", defaultValue = "") String keyword,
+            @RequestParam(value = "pageNo", defaultValue = "1") int pageNo,
+            @RequestParam(value = "sortBy", defaultValue = "id") String sortBy,
+            @RequestParam(value = "sortDir", defaultValue = "ASC") String sortDir,
+            Model model) {
+        
+        Integer filterCategory = categoryId == 0 ? null : categoryId;
+        Page<Product> productPage = productService.getAll(pageNo, 5, sortBy, sortDir, keyword, filterCategory);
+
+        model.addAttribute("listproduct", productPage.getContent());
+        model.addAttribute("currentPage", pageNo);
+        model.addAttribute("totalPages", productPage.getTotalPages());
+        model.addAttribute("totalItems", productPage.getTotalElements());
+        model.addAttribute("keyword", keyword);
+        model.addAttribute("categoryId", categoryId);
+        model.addAttribute("sortBy", sortBy);
+        model.addAttribute("sortDir", sortDir);
+        model.addAttribute("categories", categoryService.getAll());
+        
         return "product/products";
     }
 
     @GetMapping("/user")
-    public String UserView(Model model) {
-        model.addAttribute("listproduct", productService.getAll());
+    public String UserView(
+            @RequestParam(value = "categoryId", defaultValue = "0") Integer categoryId,
+            @RequestParam(value = "keyword", defaultValue = "") String keyword,
+            @RequestParam(value = "pageNo", defaultValue = "1") int pageNo,
+            @RequestParam(value = "sortBy", defaultValue = "id") String sortBy,
+            @RequestParam(value = "sortDir", defaultValue = "ASC") String sortDir,
+            Model model) {
+        
+        Integer filterCategory = categoryId == 0 ? null : categoryId;
+        Page<Product> productPage = productService.getAll(pageNo, 5, sortBy, sortDir, keyword, filterCategory);
+
+        model.addAttribute("listproduct", productPage.getContent());
+        model.addAttribute("currentPage", pageNo);
+        model.addAttribute("totalPages", productPage.getTotalPages());
+        model.addAttribute("totalItems", productPage.getTotalElements());
+        model.addAttribute("keyword", keyword);
+        model.addAttribute("categoryId", categoryId);
+        model.addAttribute("sortBy", sortBy);
+        model.addAttribute("sortDir", sortDir);
+        model.addAttribute("categories", categoryService.getAll());
+        
         return "product/user";
     }
 

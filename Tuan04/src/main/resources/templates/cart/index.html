@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{_layout :: head}"></head>
+<body class="d-flex flex-column min-vh-100">
+    <nav th:replace="~{_layout :: header}"></nav>
+    <main class="container flex-grow-1">
+        <div class="body-content">
+            <h4 class="mb-4">Shopping Cart</h4>            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>            <div th:if="${cartItems.empty}" class="alert alert-info">
+                Your cart is empty. <a th:href="@{/products/user}">Go back to shopping</a>
+            </div>
+            <div th:if="${!cartItems.empty}" class="row">
+                <div class="col-md-8">
+                    <table id="cartTable" class="table table-bordered align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th><input id="selectAll" type="checkbox" onclick="toggleAll(this)"></th>
+                                <th>Product</th>
+                                <th>Price</th>
+                                <th style="width: 180px;">Quantity</th>
+                                <th>Total</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="item : ${cartItems}" th:data-price="${item.price}">
+                                <td><input class="selected-checkbox" type="checkbox" name="selectedIds" th:value="${item.productId}" checked onchange="updateSelectedTotal()"></td>
+                                <td th:text="${item.name}"></td>
+                                <td th:text="${#numbers.formatDecimal(item.price,1,'COMMA',0,'POINT')} + ' đ'"></td>
+                                <td>
+                                    <input type="number" name="quantity" th:value="${item.quantity}" min="1" class="form-control form-control-sm me-1" style="width: 80px;" th:onchange="|updateQuantity(${item.productId}, this)|">
+                                </td>
+                                <td class="item-total" th:text="${#numbers.formatDecimal(item.price * item.quantity,1,'COMMA',0,'POINT')} + ' đ'"></td>
+                                <td>
+                                    <a class="btn btn-sm btn-danger" th:href="@{/cart/remove/{id}(id=${item.productId})}">Remove</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="d-flex justify-content-between">
+                        <a th:href="@{/cart/clear}" class="btn btn-warning" onclick="return confirm('Are you sure you want to clear the cart?')">Clear Cart</a>
+                        <a th:href="@{/products/user}" class="btn btn-secondary">Continue Shopping</a>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-header bg-success text-white">Cart Summary</div>
+                        <div class="card-body">
+                            <h5 class="card-title d-flex justify-content-between text-primary mb-3">
+                                <span>Thanh toán:</span>
+                                <span id="selectedTotal" class="fw-bold"></span>
+                            </h5>
+                            <hr>
+                            <form id="checkoutForm" th:action="@{/cart/checkout}" method="post" onsubmit="prepareCheckoutSelected()">
+                                <div id="selectedIdsContainer"></div>
+                                <div class="mb-3">
+                                    <label class="form-label">Name <span class="text-danger">*</span></label>
+                                    <input type="text" name="customerName" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Phone <span class="text-danger">*</span></label>
+                                    <input type="text" name="phone" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Email <span class="text-danger">*</span></label>
+                                    <input type="email" name="email" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Address <span class="text-danger">*</span></label>
+                                    <input type="text" name="address" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Notes</label>
+                                    <textarea name="notes" class="form-control" rows="2"></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-success w-100 fw-bold">Checkout</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <footer th:replace="~{_layout :: footer}"></footer>
+    <div th:replace="~{_layout :: scripts}"></div>
+    <script>
+        function prepareCheckoutSelected() {
+            const selected = Array.from(document.querySelectorAll('.selected-checkbox:checked')).map(cb => cb.value);
+            if (selected.length === 0) {
+                alert("Vui lòng chọn ít nhất 1 sản phẩm để thanh toán!");
+                return false;
+            }
+            const container = document.getElementById('selectedIdsContainer');
+            container.innerHTML = '';
+            selected.forEach(id => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'selectedIds';
+                input.value = id;
+                container.appendChild(input);
+            });
+            return true;
+        }
+
+        function updateQuantity(productId, inputElement) {
+            const quantity = inputElement.value;
+            const price = parseFloat(inputElement.closest('tr').getAttribute('data-price')) || 0;
+            
+            const totalCell = inputElement.closest('tr').querySelector('.item-total');
+            if (totalCell) {
+                totalCell.innerText = new Intl.NumberFormat('vi-VN').format(price * quantity) + ' đ';
+            }
+            updateSelectedTotal();
+
+            fetch('/cart/update', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: new URLSearchParams({
+                    'productId': productId,
+                    'quantity': quantity
+                })
+            });
+        }
+
+        function updateSelectedTotal() {
+            let total = 0;
+            document.querySelectorAll('#cartTable tbody tr').forEach(row => {
+                const checkbox = row.querySelector('.selected-checkbox');
+                const qtyInput = row.querySelector('input[name="quantity"]');
+                const price = parseFloat(row.getAttribute('data-price')) || 0;
+                const qty = parseInt(qtyInput?.value) || 0;
+                if (checkbox?.checked) {
+                    total += price * qty;
+                }
+            });
+            document.getElementById('selectedTotal').innerText = new Intl.NumberFormat('vi-VN').format(total) + ' đ';
+        }
+
+        function toggleAll(master) {
+            document.querySelectorAll('.selected-checkbox').forEach(cb => cb.checked = master.checked);
+            updateSelectedTotal();
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            updateSelectedTotal();
+            document.querySelectorAll('.selected-checkbox').forEach(cb => cb.addEventListener('change', updateSelectedTotal));
+            document.querySelectorAll('input[name="quantity"]').forEach(input => input.addEventListener('change', updateSelectedTotal));
+        });
+    </script>
+</body>
+</html>

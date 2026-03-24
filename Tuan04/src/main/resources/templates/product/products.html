@@ -9,6 +9,24 @@
                 <h4 class="mb-0">Product List</h4>
                 <a th:href="@{/products/create}" class="btn btn-primary">+ Create New Product</a>
             </div>
+            
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <form th:action="@{/products}" method="get" class="d-flex">
+                        <input type="hidden" name="keyword" th:value="${keyword}">
+                        <input type="hidden" name="sortBy" th:value="${sortBy}">
+                        <input type="hidden" name="sortDir" th:value="${sortDir}">
+                        <select name="categoryId" class="form-select me-2" onchange="this.form.submit()">
+                            <option value="0">Tất cả danh mục</option>
+                            <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}" th:selected="${categoryId == cat.id}"></option>
+                        </select>
+                    </form>
+                </div>
+                <div class="col-md-6 text-end">
+                    <a th:href="@{/products(categoryId=${categoryId}, keyword=${keyword}, sortBy='price', sortDir='ASC')}" class="btn btn-sm btn-outline-secondary">Giá tăng dần</a>
+                    <a th:href="@{/products(categoryId=${categoryId}, keyword=${keyword}, sortBy='price', sortDir='DESC')}" class="btn btn-sm btn-outline-secondary">Giá giảm dần</a>
+                </div>
+            </div>
             <table class="table table-hover table-bordered align-middle">
                 <thead class="table-dark text-center">
                     <tr>
@@ -39,6 +57,20 @@
                     </tr>
                 </tbody>
             </table>
+            
+            <nav th:if="${totalPages > 1}">
+                <ul class="pagination justify-content-center mt-4">
+                    <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
+                        <a class="page-link" th:href="@{/products(pageNo=${currentPage - 1}, categoryId=${categoryId}, keyword=${keyword}, sortBy=${sortBy}, sortDir=${sortDir})}">Previous</a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(1, totalPages)}" th:classappend="${currentPage == i} ? 'active'">
+                        <a class="page-link" th:href="@{/products(pageNo=${i}, categoryId=${categoryId}, keyword=${keyword}, sortBy=${sortBy}, sortDir=${sortDir})}" th:text="${i}"></a>
+                    </li>
+                    <li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled'">
+                        <a class="page-link" th:href="@{/products(pageNo=${currentPage + 1}, categoryId=${categoryId}, keyword=${keyword}, sortBy=${sortBy}, sortDir=${sortDir})}">Next</a>
+                    </li>
+                </ul>
+            </nav>
         </div>
     </main>
     <footer th:replace="~{_layout :: footer}"></footer>
