@@ -1,71 +1,75 @@
 package com.example.Tuan04.Service;
 
+import com.example.Tuan04.Repository.ProductRepository;
 import com.example.Tuan04.model.Product;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import java.util.*;
-import java.nio.file.*;
-import java.io.IOException;
 import org.springframework.web.multipart.MultipartFile;
+import java.io.IOException;
+import java.nio.file.*;
+import java.util.List;
+import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 @Service
 public class ProductService {
-    List<Product> listProduct = new ArrayList<>();
+    @Autowired
+    private ProductRepository productRepository;
 
     public List<Product> getAll() {
-        return listProduct;
+        return productRepository.findAll();
+    }
+
+    public Page<Product> getAll(Integer pageNo, Integer pageSize, String sortBy, String sortDir, String keyword, Integer categoryId) {
+        Sort sort = sortDir.equalsIgnoreCase(Sort.Direction.ASC.name()) ? Sort.by(sortBy).ascending()
+                : Sort.by(sortBy).descending();
+        Pageable pageable = PageRequest.of(pageNo - 1, pageSize, sort);
+
+        if (keyword != null && !keyword.isEmpty() && categoryId != null) {
+            return productRepository.findByNameContainingIgnoreCaseAndCategoryId(keyword, categoryId, pageable);
+        } else if (keyword != null && !keyword.isEmpty()) {
+            return productRepository.findByNameContainingIgnoreCase(keyword, pageable);
+        } else if (categoryId != null) {
+            return productRepository.findByCategoryId(categoryId, pageable);
+        }
+        return productRepository.findAll(pageable);
     }
 
     public Product get(int id) {
-        return listProduct.stream()
-                .filter(p -> p.getId() == id)
-                .findFirst()
-                .orElse(null);
+        return productRepository.findById(id).orElse(null);
     }
 
     public void add(Product newProduct) {
-        int maxId = listProduct.stream()
-                .mapToInt(Product::getId)
-                .max()
-                .orElse(0);
-        newProduct.setId(maxId + 1);
-        listProduct.add(newProduct);
+        productRepository.save(newProduct);
     }
 
-    // Thêm vào trong class ProductService
-public void delete(int id) {
-    listProduct.removeIf(p -> p.getId() == id);
-}
+    public void delete(int id) {
+        productRepository.deleteById(id);
+    }
 
     public void update(Product editProduct) {
-        Product find = get(editProduct.getId());
-        if (find != null) {
-            find.setPrice(editProduct.getPrice());
-            find.setName(editProduct.getName());
-            if (editProduct.getImage() != null) {
-                find.setImage(editProduct.getImage());
-            }
-        }
+        productRepository.save(editProduct); // JPA tự động update nếu ID đã tồn tại
     }
 
-    public void updateImage(Product newProduct, MultipartFile imageProduct) {
-        String contentType = imageProduct.getContentType();
-        if (contentType == null)
-            throw new IllegalArgumentException("Tệp tải lên không phải là hình ảnh!");
+    public void updateImage(Product product, MultipartFile imageProduct) {
+        if (imageProduct == null || imageProduct.isEmpty())
+            return;
 
-        if (!imageProduct.isEmpty()) {
-            try {
-                Path dirImages = Paths.get("static/images");
-                if (!Files.exists(dirImages)) {
-                    Files.createDirectories(dirImages);
-                }
-
-                String newFileName = UUID.randomUUID() + "_" + imageProduct.getOriginalFilename();
-                Path pathFileUpload = dirImages.resolve(newFileName);
-                Files.copy(imageProduct.getInputStream(), pathFileUpload, StandardCopyOption.REPLACE_EXISTING);
-                newProduct.setImage(newFileName);
-            } catch (IOException e) {
-                e.printStackTrace(); // xử lý lỗi phù hợp
+        try {
+            Path dirImages = Paths.get("src/main/resources/static/images");
+            if (!Files.exists(dirImages)) {
+                Files.createDirectories(dirImages);
             }
+
+            String newFileName = UUID.randomUUID() + "_" + imageProduct.getOriginalFilename();
+            Path pathFileUpload = dirImages.resolve(newFileName);
+            Files.copy(imageProduct.getInputStream(), pathFileUpload, StandardCopyOption.REPLACE_EXISTING);
+            product.setImage(newFileName);
+        } catch (IOException e) {
+            e.printStackTrace();
         }
     }
 }

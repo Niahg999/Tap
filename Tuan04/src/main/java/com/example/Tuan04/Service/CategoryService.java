@@ -1,55 +1,45 @@
 package com.example.Tuan04.Service;
 
+import com.example.Tuan04.Repository.CategoryRepository;
 import com.example.Tuan04.model.Category;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import java.util.*;
+import java.util.List;
 
 @Service
 public class CategoryService {
-    private List<Category> listCategory = new ArrayList<>();
+    @Autowired
+    private CategoryRepository categoryRepository;
 
     public List<Category> getAll() {
-        return listCategory;
+        return categoryRepository.findAll();
     }
 
     public Category get(int id) {
-        return listCategory.stream()
-                .filter(c -> c.getId() == id)
-                .findFirst()
-                .orElse(null);
+        return categoryRepository.findById(id).orElse(null);
     }
 
-    public Category findByName(String name) {
-        if (name == null || name.isBlank()) return null;
-        return listCategory.stream()
-                .filter(c -> name.trim().equalsIgnoreCase(c.getName()))
-                .findFirst()
-                .orElse(null);
-    }
-
-    /** Tìm category theo tên, nếu chưa có thì tạo mới. */
     public Category findOrCreateByName(String name) {
-        if (name == null || name.isBlank()) return null;
-        Category existing = findByName(name);
-        if (existing != null) return existing;
-        Category newCategory = new Category(0, name.trim());
-        add(newCategory);
-        return newCategory;
+        if (name == null || name.isBlank())
+            return null; // Nếu null, Product validation sẽ bắt được
+        return categoryRepository.findByName(name.trim())
+                .orElseGet(() -> {
+                    Category newCategory = new Category();
+                    newCategory.setName(name.trim());
+                    return categoryRepository.save(newCategory);
+                });
     }
 
     public void add(Category newCategory) {
-        int maxId = listCategory.stream()
-                .mapToInt(Category::getId)
-                .max()
-                .orElse(0);
-        newCategory.setId(maxId + 1);
-        listCategory.add(newCategory);
+        categoryRepository.save(newCategory);
     }
 
-    public void update(Category editCategory) {
-        Category find = get(editCategory.getId());
-        if (find != null) {
-            find.setName(editCategory.getName());
-        }
+    // Trong CategoryService.java
+    public void update(Category category) {
+        categoryRepository.save(category);
+    }
+
+    public void delete(int id) {
+        categoryRepository.deleteById(id);
     }
 }

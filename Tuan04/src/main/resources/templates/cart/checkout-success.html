@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{_layout :: head}"></head>
+<body class="d-flex flex-column min-vh-100">
+    <nav th:replace="~{_layout :: header}"></nav>
+    <main class="container flex-grow-1">
+        <div class="body-content text-center mt-5">
+            <h2 class="text-success mb-3">Order Placed Successfully!</h2>
+            <p class="lead">Thank you for your purchase. Your order has been registered.</p>
+            <a th:href="@{/products/user}" class="btn btn-primary mt-3">Continue Shopping</a>
+        </div>
+    </main>
+    <footer th:replace="~{_layout :: footer}"></footer>
+    <div th:replace="~{_layout :: scripts}"></div>
+</body>
+</html>
